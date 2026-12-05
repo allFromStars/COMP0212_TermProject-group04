@@ -7,15 +7,10 @@ __pycache__/
 /research/caffeine-pilot/sources/*
 !/research/caffeine-pilot/sources/retrieval_manifest.json
 
-# Commit selected reference results; regenerate the remaining outputs locally.
+# Keep five main results; detailed diagnostics and legacy results stay local.
 /research/caffeine-pilot/output/*
-!/research/caffeine-pilot/output/first_plot.png
+!/research/caffeine-pilot/output/model_fit.png
 !/research/caffeine-pilot/output/schedule_comparison.png
-!/research/caffeine-pilot/output/curve_evaluation.csv
-!/research/caffeine-pilot/output/curve_parameters.csv
-!/research/caffeine-pilot/output/baseline_parameters.csv
-!/research/caffeine-pilot/output/numerical_checks.csv
-!/research/caffeine-pilot/output/curve_numerical_checks.csv
-!/research/caffeine-pilot/output/external_endpoint_check.csv
+!/research/caffeine-pilot/output/model_evaluation.csv
 !/research/caffeine-pilot/output/schedule_metrics.csv
-!/research/caffeine-pilot/output/paired_uncertainty.csv
+!/research/caffeine-pilot/output/checks.csv

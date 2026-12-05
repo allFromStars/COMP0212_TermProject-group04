@@ -1,0 +1,13 @@
+category,check,value,reference,unit,status,note
+summary_consistency,auc_0_12,15.0774963296015,13.05,mg*h/L,diagnostic,"Summary-matched parameters; same-study comparison, not the curve fit."
+summary_consistency,auc_inf,18.4755865676579,16.32,mg*h/L,diagnostic,"Summary-matched parameters; same-study comparison, not the curve fit."
+external,summary_parameter_decay_ratio,0.0669191359722763,0.108695652173913,ratio,review_required,"43 h / 24 h group means; separate study and measurement matrix."
+numerical_summary,single_dose_max_abs_error,1.5734239022791e-08,1e-05,mg/L,pass,"Value must be below reference."
+numerical_summary,repeat_dose_max_abs_error,4.93497687159561e-10,1e-05,mg/L,pass,"Value must be below reference."
+numerical_summary,nonzero_initial_max_abs_error,5.00092189881229e-11,1e-05,mg/L,pass,"Value must be below reference."
+numerical_summary,mass_balance_max_error,1.13901421627816e-09,1e-05,mg,pass,"Value must be below reference."
+numerical_summary,auc_relative_tolerance_change,2.97939088974253e-11,0.01,fraction,pass,"Value must be below reference."
+numerical_summary,minimum_state,0,-1e-08,mg,pass,"Value must exceed reference."
+external,curve_fitted_decay_ratio,0.0426168830779852,0.108695652173913,ratio,review_required,"External late-decay discrepancy remains unresolved; not individual validation."
+numerical_curve,analytical_max_abs_error,1.89747206835733e-09,1e-05,mg/L,pass,"Value must be below reference."
+numerical_curve,auc_relative_tolerance_change,2.02322451601667e-10,0.01,fraction,pass,"Value must be below reference."

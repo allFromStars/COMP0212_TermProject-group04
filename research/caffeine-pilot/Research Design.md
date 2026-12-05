@@ -75,9 +75,9 @@ The original `Data_Sheet_1.docx` supplement to Lin et al. was inspected during s
 | D_j and short input duration | [1], Results paragraph 1; Methods 2.4 | `teekachunhatean2013_protocol.csv`: `dose_mg=96.34`, `dose_sd_mg=1.39`, `assayed_servings=6`, `consumption_max_minutes=1` | Dose sets the input. SD describes six assayed servings, not participant-to-participant intake or biological variability. |
 | G, absorption state | No direct gut measurements in these studies | No observation field; mg, continuously simulated | Latent state reconstructed under the assumed absorption law. G(0^+)=D for an isolated bolus. Cannot validate gut amount independently. |
 | X, central state | Plasma concentrations in [1]; no direct whole-body mass measurement | Derived as V_e C_p; mg dose equivalents | Model state, not an independently measured body burden. |
-| k_a | [1] rising concentration points; [2] Table 1 `MAT (min)` provides a different-study plausibility check | `curve_parameters.csv: ka_per_h`; h^-1 | Estimate jointly with k_e and V_e under k_a>k_e. Do not equate published mean Tmax to 1/k_a. MAT from a finite input also includes input timing. |
+| k_a | [1] rising concentration points; [2] Table 1 `MAT (min)` provides a different-study plausibility check | `model_evaluation.csv: ka_per_h`; h^-1 | Estimate jointly with k_e and V_e under k_a>k_e. Do not equate published mean Tmax to 1/k_a. MAT from a finite input also includes input timing. |
 | k_e and clearance variability | [1], Table 1, oral column, `t_1/2 (h)` = 4.87 +/-1.39 | `teekachunhatean2013_oral_summary.csv`: `metric=half_life`, `mean`, `sd`; h; one participant-summary row | Fit effective k_e to the concentration curve. The participant half-life summary separately anchors an assumed variability scenario, k_e=ln(2)/H. No raw distribution is supplied. |
-| V_e=V/F | [1], known dose plus plasma curve | `curve_parameters.csv: apparent_volume_L`; L | Estimate concentration scale. Actual V and F remain inseparable. [5] supports near-complete oral bioavailability as context, not an independently estimated F here. |
+| V_e=V/F | [1], known dose plus plasma curve | `model_evaluation.csv: apparent_volume_L`; L | Estimate concentration scale. Actual V and F remain inseparable. [5] supports near-complete oral bioavailability as context, not an independently estimated F here. |
 | Independent late-decay diagnostic | [4], Table S1, `acute caffeine deprivation` / `CA` / `Sample 1` and `Sample 11`; Figure 1 withdrawal endpoints | `lin2022_saliva_summary.csv`: `condition`, `analyte`, `sample_id`, `mean_mg_L`, `sd_mg_L`; endpoints 24 and 43 h after last dose | Compare a dimensionless endpoint ratio. Saliva is not plasma; assume stable proportionality only for this diagnostic. Endpoint means are 0.46 and 0.05 mg/L. Internal `time_h` entries are deliberately blank; nominal intervals are 105-120 min. |
 | Repeated-intake supporting observations | [4], Table S1, `caffeine` / `CA`, Samples 1-11; Figure 1 input protocol | Same CSV; 150 mg at 0.75, 4, 8 h after waking, on repeated days | Available for a later condition-level check after exact timestamps and input history are reconciled. Do not treat the juxtaposed 43-h figure as one uninterrupted participant record. |
 | Exposure and peak checks | [1], Table 1, oral column: `Cmax`, `Tmax`, `AUC0-12`, `AUC0-infinity` | Summary CSV `metric`, `mean`, `sd`, `n`; mg/L, h, mg h/L | Same-study consistency checks. Mean participant Cmax is not necessarily the peak of the plotted mean curve. These summaries are correlated with the trajectory, not independent validation. |
@@ -95,7 +95,7 @@ The previously found FAIRDOM/PK-DB records remain discovery leads rather than ac
 1. Fix the split before optimization: calibration at 10, 30, 60, 120, 240, 720 min; holdout at 20, 40, 90, 480 min. This split was fixed before fitting in the pilot, but was not prospectively registered or blinded.
 2. Fit both models on the same six group-mean points with least-squares concentration error using `fminsearch`. The baseline estimates k_e and V_e; the candidate also estimates k_a. Optimize transformed positive parameters, impose k_a>k_e, and inspect multiple starting values and broad parameter bounds. The pilot bounds are k_e in [0.02,1] h^-1, V_e in [5,150] L, and k_a<100 h^-1; these are numerical guardrails, not empirical population ranges.
 3. Evaluate held-out RMSE without refitting. Inspect early and late residuals separately: a single RMSE can reward the peak while missing late clearance. Repeat fitting with a predeclared late-tail/log-error sensitivity analysis in the final report, without selecting its winner on repeatedly reused holdout points.
-4. Use original Table 1 exposure summaries as consistency checks, with their dependence acknowledged. The pilot also includes a deliberately separate exercise matching mean peak, mean peak time, and mean half-life; it overpredicts unused AUC summaries by about 13-16%. Those parameters are not used for the main fitted-curve schedule predictions.
+4. Use original Table 1 exposure summaries as consistency checks, with their dependence acknowledged. The pilot also includes a deliberately separate exercise matching mean peak, mean peak time, and mean half-life (detailed outputs require diagnostic mode); it overpredicts unused AUC summaries by about 13-16%. Those parameters are not used for the main fitted-curve schedule predictions.
 5. Treat the Lin withdrawal endpoint as a separate-study stress test, not a clean replication. It differs in habitual intake, dosing history, observation matrix, and cohort. Obtain exact individual timestamps and histories before claiming a full external trajectory validation. White et al. offer a second plasma study, but its mixed cohort and formulation/input conditions also require reconciliation before direct numerical pooling.
 
 ### Meaningful randomness
@@ -116,13 +116,13 @@ Repeated runs describe conditional ranges of paired differences in C_22. Report 
 
 Keep three other uncertainties separate:
 
-- Digitization: repeat extraction independently; the pilot perturbs calibration means uniformly within +/-3 pixels for 100 refits, seed 213. Uniformity is a sensitivity device, not an inferred measurement-error law. Holdout points also need independent re-reading.
+- Digitization: repeat extraction independently; diagnostic mode (`run_caffeine_pilot(true)`) perturbs calibration means uniformly within +/-3 pixels for 100 refits, seed 213. Uniformity is a sensitivity device, not an inferred measurement-error law. Holdout points also need independent re-reading.
 - Parameter estimation: profile k_a and k_e and inspect near-optimal parameter combinations. Similar multistart answers under one constraint do not prove physiological identification. Do not bootstrap ten dependent means as if they were ten independent participants.
 - Model discrepancy: compare the baseline and candidate and inspect persistent tail errors. Do not remove a failed external check by adding unidentifiable compartments.
 
 ### Sensitivity with a purpose
 
-Vary half-life over 2, 4.87, and 8 h as an exploratory range, then vary k_a over 1, 3, and 10 h^-1 while holding the fitted elimination rate and volume fixed. These grids are scenarios, not observed quantiles.
+In diagnostic mode, vary half-life over 2, 4.87, and 8 h as an exploratory range, then vary k_a over 1, 3, and 10 h^-1 while holding the fitted elimination rate and volume fixed. These grids are scenarios, not observed quantiles.
 
 For the split 08:00/14:00 schedule, the pilot's C_22 ranges from about 0.19 to 2.04 mg/L over the half-life grid. Over the absorption grid it ranges from about 1.09 to 0.92 mg/L. Within these specified ranges, evening residuals are much more sensitive to clearance than to absorption. Absorption remains relevant to early peaks; a dose immediately before the observation time would change that comparison. This helps decide whether the baseline is adequate for a particular output rather than declaring one model universally superior.
 
@@ -130,7 +130,9 @@ For the split 08:00/14:00 schedule, the pilot's C_22 ranges from about 0.19 to 2
 
 Open this directory in MATLAB and run `run_caffeine_pilot`. It needs base MATLAB only. Included source-derived CSVs make the run independent of future website availability.
 
-The first plot is `output/first_plot.png`: two fitted curves, six calibration means, four withheld means, and a descriptive RMSE comparison. Extraction bars represent the +/-3-pixel reading envelope, not participant SDs or confidence intervals.
+Normal execution saves two figures and three tables. Fitted parameters and RMSE are in `output/model_evaluation.csv`; schedule metrics and paired scenario percentiles are in `output/schedule_metrics.csv`; numerical, AUC, and external diagnostics are consolidated in `output/checks.csv`. Optional details go to `output/diagnostics/`.
+
+The first plot is `output/model_fit.png`: two fitted curves, six calibration means, four withheld means, and a descriptive RMSE comparison. Extraction bars represent the +/-3-pixel reading envelope, not participant SDs or confidence intervals.
 
 Verified in MATLAB R2025b:
 
