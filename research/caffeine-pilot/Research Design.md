@@ -64,6 +64,19 @@ Oral curves do not independently identify F and V. There is also an absorption/e
 
 ## 3. Data audit and model-to-data mapping
 
+### How we built the four input CSVs
+
+We created the four CSVs in `data/` directly from two original human studies and their supplementary material. The papers' reference lists contributed no observations to these files. MATLAB reads the prepared CSVs before it fits the models and simulates our four 200 mg intake schedules.
+
+| Input file | Original source and how we built the CSV | How the pilot uses it |
+|---|---|---|
+| `teekachunhatean2013_protocol.csv` | We manually transcribed the assayed dose from the first Results paragraph and the drinking and assay details from Methods 2.4 and 2.8. `prepare_inputs.py` writes these recorded values as one row. [Teekachunhatean et al., 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3603218/) | The measured mean of 96.34 mg per serving supplies the dose for fitting the original experiment. The other fields document the protocol. |
+| `teekachunhatean2013_cc_digitized.csv` | We manually read the vertical positions of the ten open triangles labelled CC on the original Figure 2 image. `digitize_curve.py` converts those pixels to approximate group-mean plasma concentrations using the plotted axis and pairs them with the published sampling times. The extraction margin and fit/holdout labels are our additions. [Figure 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC3603218/#fig2) | Both models use six points for fitting. The four reserved points check predictions at other times on the same group-mean curve. The fitted parameters drive the schedule simulations. |
+| `teekachunhatean2013_oral_summary.csv` | `prepare_inputs.py` reads Table 1 from the article XML and splits each published mean and standard deviation in the oral coffee column into separate fields for five measures. [Table 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC3603218/#tab1) | Peak concentration, time to peak and half-life define a separate parameter set. The two published AUC values check its predicted exposure. The half-life mean and SD also set the spread and centre of our assumed half-life distribution. |
+| `lin2022_saliva_summary.csv` | `prepare_inputs.py` reads Table S1 in the authors' supplementary Word file, `Data_Sheet_1.docx`. It reshapes the published means and SDs into 66 rows covering 11 sample numbers, three conditions and two analytes. The table gives sample numbers, so we leave `time_h` blank. [Lin et al., 2022, supplementary material](https://pmc.ncbi.nlm.nih.gov/articles/PMC8849224/#SM1) | We use the caffeine means for withdrawal samples 1 and 11. Figure 1 identifies the endpoints as 24 and 43 hours after the last dose. Their ratio provides an external check on predicted decline across those 19 hours. |
+
+### Mapping the observations to the model
+
 The original oral arm in Teekachunhatean et al. is the main calibration source, despite the article's broader comparison with an enema arm. Only the oral arm is used. The article is available as full-text XML and its original Figure 2 image was downloaded and inspected [1].
 
 The original `Data_Sheet_1.docx` supplement to Lin et al. was inspected during source preparation. Table S1 contains numeric group means and SDs, not individual trajectories. The accompanying original article PDF was inspected, including Figures 1 and 2. The paper reports one noncompliant caffeine condition excluded; Table S1 does not supply per-cell sample sizes. Its exact internal sample times are missing from the table [4]. Original article packages are not bundled in this repository; the extracted CSVs and provenance are included, with optional retrieval instructions in the README.
