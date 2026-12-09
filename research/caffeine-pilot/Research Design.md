@@ -81,7 +81,7 @@ We created the four CSVs in `data/` directly from two original human studies and
 
 The original oral arm in Teekachunhatean et al. is the main calibration source, despite the article's broader comparison with an enema arm. Only the oral arm is used. The article is available as full-text XML and its original Figure 2 image was downloaded and inspected [1].
 
-The original `Data_Sheet_1.docx` supplement to Lin et al. was inspected during source preparation. Table S1 contains numeric group means and SDs, not individual trajectories. The accompanying original article PDF was inspected, including Figures 1 and 2. The paper reports one noncompliant caffeine condition excluded; Table S1 does not supply per-cell sample sizes. Its exact internal sample times are missing from the table [4]. Original article packages are not bundled in this repository; the extracted CSVs and provenance are included, with optional retrieval instructions in the README.
+The original `Data_Sheet_1.docx` supplement to Lin et al. was inspected during source preparation. Table S1 contains numeric group means and SDs, not individual trajectories. The accompanying original article PDF was inspected, including Figures 1 and 2. The paper reports one noncompliant caffeine condition excluded; Table S1 does not supply per-cell sample sizes. Its exact internal sample times are missing from the table [4]. Original article packages are not bundled in this repository; the extracted CSVs and provenance are included, with optional retrieval instructions in the [project README](../../README.md#optional-input-preparation).
 
 | Required quantity | Original dataset and exact source field | Local field, units, sampling | Use and status |
 |---|---|---|---|
