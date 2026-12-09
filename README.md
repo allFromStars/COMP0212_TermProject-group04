@@ -1,6 +1,6 @@
 # COMP0212_TermProject-group04
 
-Group research and implementation for the COMP0212 term project.
+We use a published single-dose caffeine experiment to estimate how quickly plasma concentration rises and falls. We then use the fitted model to predict what happens when the same daily intake is taken at breakfast or split between breakfast and the afternoon.
 
 ## Caffeine feasibility pilot
 

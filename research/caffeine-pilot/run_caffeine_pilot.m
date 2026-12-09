@@ -86,7 +86,7 @@ if saveDiagnostics
     exportgraphics(f,fullfile(diag,'summary_anchor_check.png'),'Resolution',180); close(f);
 end
 
-%% Fit both models to the same six calibration points
+%% Fit both models to six plasma observations from the single-dose experiment
 R=readtable(fullfile(root,'data','teekachunhatean2013_cc_digitized.csv'), ...
     TextType='string',Delimiter=',',NumHeaderLines=0);
 train=R.split=="calibration"; test=R.split=="holdout";
@@ -146,7 +146,7 @@ ylabel('RMSE (mg/L)'); legend('Calibration','Within-curve holdout');
 title('Withheld points from the same curve', 'FontSize',12);
 exportgraphics(f,fullfile(out,'model_fit.png'),'Resolution',180); close(f);
 
-%% Four equal-total-dose schedules
+%% Use the curve-fitted parameters to predict four 200 mg schedules
 % t=0 is 08:00, t=14 is 22:00, and t=24 is next-day 08:00.
 scheduleNames = ["200mg_08";"100mg_08_14";"100mg_08_12";"100mg_08_16"];
 times = {0,[0,6],[0,4],[0,8]}; doses = {200,[100,100],[100,100],[100,100]};

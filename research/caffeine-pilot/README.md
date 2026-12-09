@@ -1,6 +1,13 @@
 # Caffeine research pilot
 
-Read `Research Design.md` for the question, evidence, data mapping, and limits.
+## Start with the two figures
+
+1. **How well does the model describe one serving?** The study measured plasma concentration after a single 96.34 mg dose. We fit the models to six group-average observations and check their predictions at four other times on the same curve. [Observed and fitted concentrations](output/model_fit.png)
+2. **What happens if we move half the caffeine to the afternoon?** Using the fitted parameters, we simulate 200 mg at breakfast and compare it with 100 mg at breakfast plus 100 mg at 14:00. Compare the heights of the peaks, then read both curves at 22:00. These curves are predictions for schedules we chose. [Simulated drinking schedules](output/schedule_comparison.png)
+
+For the equations, the origin of each CSV and the limits of the evidence, see the [research design](Research%20Design.md).
+
+## Run the pilot
 
 In MATLAB, open this folder and run:
 

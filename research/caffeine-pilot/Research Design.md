@@ -6,6 +6,8 @@ Prepared 19 November 2026. Recommendation: continue as a small pharmacokinetic s
 
 **At the same total caffeine intake, how does moving caffeine from the morning to later in the day change the peak and the amount remaining at 22:00, and how sensitive is that trade-off to clearance differences?**
 
+The design has two steps. First, we estimate effective absorption and elimination parameters from the time course measured after a single 96.34 mg oral dose. Second, we use those parameters to predict plasma concentrations for the 200 mg schedules below. The first step can be checked against reserved observations from the experiment. Testing the second step requires observations after repeated intake.
+
 The reference setting is a caffeine-free starting morning, with illustrative inputs expressed in measured caffeine mass. A 100 mg serving is a modelling input, not a claim that all cups contain 100 mg. Calibration comes from healthy young men; extrapolation to other groups is not established.
 
 - **Case 1: concentration versus spacing.** Compare 200 mg at 08:00 against 100 mg at 08:00 plus 100 mg at 14:00. Both supply 200 mg. Compare the maximum plasma concentration between 08:00 and 22:00, concentration at 22:00, and residual concentration at 08:00 the next morning before any further intake.
