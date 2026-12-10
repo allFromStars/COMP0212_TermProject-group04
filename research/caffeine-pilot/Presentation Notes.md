@@ -76,7 +76,7 @@ For each simulated half-life, we also subtracted the morning-only concentration 
 
 | Case study | Objective | Next check |
 |---|---|---|
-| explore a better way to simulate the individual differences | make the model more general and reliable | Whether the project is stick to real-life cases? |
+| Explore a better way to simulate the individual differences instead of normal distribution| make the model more general and reliable | Whether the project is stick to real-life cases? |
 
 A second group member can independently read the ten original figure markers to check extraction uncertainty. If suitable repeat-dose observations remain unavailable, the final report can give the equal-dose comparisons as model predictions and document the limits of the available experimental checks.
 
