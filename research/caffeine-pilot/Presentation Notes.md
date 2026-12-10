@@ -82,4 +82,4 @@ To get rid of the figure and heredity differences, the best way is to have the t
 
 ## 7. Conclusion
 
-In our pilot, splitting 200 mg between 08:00 and 14:00 lowered the predicted peak from **4.41 to 3.06 mg/L** and raised evening concentration from **0.51 to 0.94 mg/L**. The ODE explains how absorption and elimination produce this trade-off. The paired simulations show how its magnitude changes across assumed half-lives. The strongest experimental support so far concerns the single-dose curve. Testing the second-dose prediction is the next research priority.
+In our project, splitting 200 mg between 08:00 and 14:00 lowered the predicted peak from **4.41 to 3.06 mg/L** and raised evening concentration from **0.51 to 0.94 mg/L**. The ODE explains how absorption and elimination will be like after intaking caffeine. The paired simulations show how its magnitude changes across assumed half-lives under different conditions(tea, smoking). The strongest experimental support so far is the single-dose curve. Simulate individual difference in a more generalised way is the next research priority.
