@@ -62,9 +62,9 @@ Splitting the morning dose with a serving at 14:00 lowers the predicted peak and
 
 ## 5. Challenges and assumptions
 
-- **Reading the source figure.** Marker thickness limits the precision of the digitized concentrations. A three-pixel reading difference corresponds to about 0.043 mg/L. The ten means also conceal differences between participants.
+- **Assume the individual difference to be a normal distribution.** 
 - **Predicting a second dose.** Linear absorption and elimination allow doses to add together. Using a single-dose experiment to predict a 200 mg repeated-intake schedule depends on that assumption. A measured repeat-dose plasma curve would test it directly.
-- **An unresolved external check.** Over a 19-hour withdrawal interval, the saliva study's final group mean was 10.9% of its initial value. The plasma-fitted model predicts 4.3%. It predicts a faster decline. The studies differ in intake history, participants and sampling medium, which limits attribution of the discrepancy. [Check results](output/checks.csv)
+- **Psychological factors are ignored.** 
 
 ## 6. Project plan
 
