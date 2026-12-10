@@ -76,7 +76,7 @@ For each simulated half-life, we also subtracted the morning-only concentration 
 
 | Case study | Objective | Next check |
 |---|---|---|
-| One morning dose versus a morning and afternoon split | Quantify the trade-off between peak and evening concentration at the same daily intake. | Seek an independent plasma dataset with known oral doses, intake times and several samples after the second dose. Predict it with the existing parameters before considering any refit. |
+| explore a better way to simulate the individual differences | make the model more general and reliable | Whether the project is stick to real-life cases? |
 
 A second group member can independently read the ten original figure markers to check extraction uncertainty. If suitable repeat-dose observations remain unavailable, the final report can give the equal-dose comparisons as model predictions and document the limits of the available experimental checks.
 
