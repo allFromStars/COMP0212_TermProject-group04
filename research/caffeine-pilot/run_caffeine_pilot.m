@@ -172,7 +172,7 @@ scheduleMetrics = [table(scheduleNames),array2table(results,'VariableNames', ...
     {'candidate_peak_to_22','candidate_at_22','candidate_next_08','baseline_peak_to_22', ...
     'baseline_at_22','baseline_next_08','total_dose_mg'})];
 
-%% Paired Monte Carlo simulation of evening concentration differences
+%% Paired Monte Carlo simulation of evening concentrations
 % Reuse each sampled half-life across both schedules.
 rng(212,'twister'); n = 5000;
 muH = getMean("half_life"); sdH = S.sd(S.metric=="half_life");
@@ -194,11 +194,21 @@ scheduleMetrics.scenario_delta22_p975=pairedQuantiles(:,3);
 writetable(scheduleMetrics,fullfile(out,'schedule_metrics.csv'));
 
 f = figure('Visible','off','Color','w','Position',[100,100,1100,430]);
-histogram(delta,40,'FaceColor',[0.03 0.45 0.42],'EdgeColor','white');
-xline(q(2),'--','LineWidth',2);
-title(sprintf('Median %.3f mg/L   |   Middle 95%%: %.3f to %.3f mg/L',q(2),q(1),q(3)));
-xlabel('22:00 concentration difference, split minus morning only (mg/L)');
+% Both schedules use identical bin edges so the counts are directly comparable.
+edges = linspace(0,ceil(max(c22(:))*2)/2,51);
+colors = [0 0.447 0.741; 0.85 0.325 0.098];
+hold on;
+for k = 1:2
+    histogram(c22(:,k),edges,'FaceColor',colors(k,:),'FaceAlpha',0.38, ...
+        'EdgeColor',colors(k,:),'DisplayName',sprintf('%s (median %.2f mg/L)',labels(k),median(c22(:,k))));
+end
+for k = 1:2
+    xline(median(c22(:,k)),'--','Color',colors(k,:),'LineWidth',2,'HandleVisibility','off');
+end
+xlim(edges([1,end]));
+xlabel('Plasma caffeine concentration at 22:00 (mg/L)');
 ylabel('Number of simulations');
+legend('Location','northeast','FontSize',14);
 set(gca,'FontSize',15,'Box','off','YGrid','on');
 exportgraphics(f,fullfile(out,'monte_carlo.png'),'Resolution',160);
 close(f);

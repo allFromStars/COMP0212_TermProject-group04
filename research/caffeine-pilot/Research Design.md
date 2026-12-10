@@ -120,7 +120,7 @@ How much does moving a dose change evening concentration when elimination speed 
 |---|---:|---:|
 | Split at 08:00 and 14:00 minus all at 08:00 | 0.468 | 0.268 to 0.521 |
 
-[The Monte Carlo histogram](output/monte_carlo.png) shows the split schedule minus the morning-only schedule. The dashed line marks the median.
+[The Monte Carlo histogram](output/monte_carlo.png) shows the two 22:00 plasma concentration distributions on a shared axis with identical bins. Across 5,000 paired draws, the median was 0.66 mg/L for the morning dose and 1.12 mg/L for the split dose. The table above summarises differences calculated within each pair.
 
 The primary random quantity is the **between-person elimination half-life H**. Draw it once for a virtual person and hold it constant throughout that person's day and across both compared schedules. This represents biological clearance variation, not random noise injected into the bloodstream at every solver step.
 

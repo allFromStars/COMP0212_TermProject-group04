@@ -6,7 +6,7 @@ We use a published single-dose caffeine experiment to estimate how quickly plasm
 
 1. **How well does the model describe one serving?** The study measured plasma concentration after a single 96.34 mg dose. We fit the models to six group-average observations and check their predictions at four other times on the same curve. [Observed and fitted concentrations](research/caffeine-pilot/output/model_fit.png)
 2. **What happens if we move half the caffeine to the afternoon?** Using the fitted parameters, we simulate 200 mg at breakfast and compare it with 100 mg at breakfast plus 100 mg at 14:00. Compare the heights of the peaks, then read both curves at 22:00. These curves are predictions for schedules we chose. [Simulated drinking schedules](research/caffeine-pilot/output/schedule_comparison.png)
-3. **How much do the timing effects vary?** [Compare the paired Monte Carlo differences](research/caffeine-pilot/output/monte_carlo.png).
+3. **How much do the timing effects vary?** [Compare the two simulated evening concentration distributions](research/caffeine-pilot/output/monte_carlo.png).
 
 For the equations, the origin of each CSV and the limits of the evidence, see the [research design](research/caffeine-pilot/Research%20Design.md).
 
@@ -46,7 +46,7 @@ Normal execution produces three figures and three tables:
 | `model_fit.png` | Fitted curves, calibration/withheld means, and RMSE comparison. |
 | `model_evaluation.csv` | Both models' fitted parameters, half-lives, and calibration/holdout RMSE. `ka=Inf` denotes the instantaneous-absorption baseline. |
 | `schedule_comparison.png` | One morning dose versus two split doses. |
-| `monte_carlo.png` | Paired evening differences. The dashed line marks the median. |
+| `monte_carlo.png` | Overlaid 22:00 concentration distributions. Dashed lines mark the two medians. |
 | `schedule_metrics.csv` | Both schedules' concentration metrics plus paired random-clearance scenario percentiles. |
 | `checks.csv` | Numerical checks, same-study AUC consistency, and the unresolved external decay comparisons. |
 

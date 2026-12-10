@@ -58,7 +58,9 @@ The first three files describe the same oral experiment. The fourth comes from a
 
 Splitting the morning dose with a serving at 14:00 lowers the predicted peak and leaves more caffeine in plasma at 22:00. In the random half-life scenarios, the split-at-14:00 schedule exceeds the morning-only schedule at 22:00 by a median **0.47 mg/L**, with a central 95% scenario interval of **0.27 to 0.52 mg/L**. [Schedule metrics](output/schedule_metrics.csv)
 
-![Paired evening concentration differences across 5,000 simulations. The dashed line marks the median.](output/monte_carlo.png)
+The blue and orange dashed lines mark the median concentrations at 22:00 for the morning-only (0.66 mg/L) and split (1.12 mg/L) schedules. Each half-life contributes one observation to each distribution.
+
+![Simulated evening concentrations for the two schedules across 5,000 paired draws.](output/monte_carlo.png)
 
 ## 5. Challenges and assumptions
 
