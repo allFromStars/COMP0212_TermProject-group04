@@ -78,7 +78,7 @@ For each simulated half-life, we also subtracted the morning-only concentration 
 |---|---|---|
 | Study individual diference in terms of figures and heredity| Make the model more generalised and reliable. | Explore a better way to simulate the individual differences instead of positive lognormal distribution |
 
-A second group member can independently read the ten original figure markers to check extraction uncertainty. If suitable repeat-dose observations remain unavailable, the final report can give the equal-dose comparisons as model predictions and document the limits of the available experimental checks.
+To get rid of the figure and heredity differences, the best way is to have the testing population as much as possible. But the drawbacks would be the costly and complex. So we might move to simulate the individuals using another distribution with more contraints.
 
 ## 7. Conclusion
 
