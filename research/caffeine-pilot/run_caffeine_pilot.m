@@ -131,19 +131,25 @@ end
 writetable(checkSummary,fullfile(out,'checks.csv'));
 assert(all(fitValues<fitLimits),'Fitted curve numerical check failed. See output/checks.csv.');
 writetable(modelEvaluation,fullfile(out,'model_evaluation.csv'));
-f=figure('Visible','off','Position',[100,100,1100,450]);
-subplot(1,2,1);
-plot(tc,analytic(tc,0,D,Inf,ke0,V0),'--',tc,odeC,'-','LineWidth',1.6); hold on;
-% Bars are extraction envelopes, not participant SDs or confidence limits.
+f = figure('Visible','off','Color','w','Position',[100,100,1200,460]);
+axes('Position',[0.08 0.16 0.62 0.79],'FontSize',14);
+curves = plot(tc,analytic(tc,0,D,Inf,ke0,V0),'--',tc,odeC,'-','LineWidth',2.2);
+hold on;
+% Bars show the reading uncertainty of each digitized marker.
 errorbar(R.time_h(train),R.mean_mg_L(train),R.extraction_envelope_mg_L(train),'ko','MarkerFaceColor','k');
 errorbar(R.time_h(test),R.mean_mg_L(test),R.extraction_envelope_mg_L(test),'rs','MarkerFaceColor','w');
-xlabel('Hours after oral coffee'); ylabel('Mean plasma caffeine (mg/L)'); grid on;
-legend('Fitted baseline','Fitted absorption model','Calibration means','Withheld means');
-title('Digitized group means; extraction bars', 'FontSize',12);
-subplot(1,2,2);
-bar([trainRMSE,holdoutRMSE]); xticklabels({'Instant absorption','Gut + central'});
-ylabel('RMSE (mg/L)'); legend('Calibration','Within-curve holdout');
-title('Withheld points from the same curve', 'FontSize',12);
+xlabel('Hours after coffee intake'); ylabel('Mean plasma caffeine (mg/L)'); grid on;
+legend('Instant absorption','Gradual absorption','6 fitting points','4 withheld points','Location','northeast');
+% Match each held-out error to the corresponding curve.
+axes('Position',[0.74 0.16 0.25 0.79],'Visible','off');
+text(0,0.90,'Holdout RMSE (mg/L)','FontSize',17,'FontWeight','bold');
+modelLabels = ["Instant absorption","Gradual absorption"];
+for k = 1:2
+    y = 0.68 - (k-1)*0.40;
+    text(0,y,modelLabels(k),'FontSize',16);
+    text(0,y-0.16,sprintf('%.3f',holdoutRMSE(k)),'FontSize',32, ...
+        'FontWeight','bold','Color',curves(k).Color);
+end
 exportgraphics(f,fullfile(out,'model_fit.png'),'Resolution',180); close(f);
 
 %% Use the curve-fitted parameters to predict two 200 mg schedules

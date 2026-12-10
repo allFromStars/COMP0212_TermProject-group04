@@ -16,7 +16,7 @@ We use a standard oral pharmacokinetic model with a site of absorption and one c
 
 ## 3. Methodology
 
-**Building the equations.** Let (G) be the amount awaiting absorption and (B) the central amount expressed in oral-dose equivalents, both in mg. Time is measured in hours. We assume zero initial caffeine for the simulations. At each intake, add the dose to (G). Between intakes, the equations are
+**Building the equations.** Let $G$ be the amount awaiting absorption and $B$ the central amount expressed in oral-dose equivalents, both in mg. Time is measured in hours. We assume zero initial caffeine for the simulations. At each intake, add the dose to $G$. Between intakes, the equations are
 
 $$
 \frac{dG}{dt}=-k_aG, \qquad
@@ -24,11 +24,11 @@ $$
 C(t)=\frac{B(t)}{V/F}.
 $$
 
-The term (k_aG) leaves the absorption site and enters the central compartment. The term (k_eB) leaves the central compartment through elimination. Both rate constants have units of inverse hours. The apparent volume (V/F), in litres, converts the central amount to the plasma concentration that the study measured. Oral observations support estimation of this combined volume parameter.
+The term $k_aG$ leaves the absorption site and enters the central compartment. The term $k_eB$ leaves the central compartment through elimination. Both rate constants have units of inverse hours. The apparent volume $V/F$, in litres, converts the central amount to the plasma concentration that the study measured. Oral observations support estimation of this combined volume parameter.
 
-**Comparison model and fitting.** The baseline puts each dose directly into the central compartment and uses (dB/dt=-k_eB). Its peak occurs immediately after a single dose. We fit each model independently to the same six plasma observations and compare predictions at four reserved times using root mean squared error (RMSE, mg/L). MATLAB provides the fitting routine and ODE solver in one runnable pilot. We compare the numerical solution with the analytical solution and check mass balance. [MATLAB pilot](run_caffeine_pilot.m)
+**Comparison model and fitting.** The baseline puts each dose directly into the central compartment and uses $dB/dt=-k_eB$. Its peak occurs immediately after a single dose. We fit each model independently to the same six plasma observations and compare predictions at four reserved times using root mean squared error (RMSE, mg/L). MATLAB provides the fitting routine and ODE solver in one runnable pilot. We compare the numerical solution with the analytical solution and check mass balance. [MATLAB pilot](run_caffeine_pilot.m)
 
-**Paired Monte Carlo simulation.** The oral study reported a mean half-life of 4.87 h and an SD of 1.39 h. We assume a positive lognormal distribution with those moments and draw 5,000 half-lives with a fixed seed. Each draw gives an elimination rate through (k_e=\ln(2)/t_{1/2}). Within a draw, we use the same rate for every schedule and keep absorption and apparent volume fixed. The difference between two evening concentrations then measures the effect of timing for that simulated half-life. The resulting percentiles describe the spread under our distribution assumption. [Oral study, Table 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC3603218/#tab1)
+**Paired Monte Carlo simulation.** The oral study reported a mean half-life of 4.87 h and an SD of 1.39 h. We assume a positive lognormal distribution with those moments and draw 5,000 half-lives with a fixed seed. Each draw gives an elimination rate through $k_e=\ln(2)/t_{1/2}$. Within a draw, we use the same rate for every schedule and keep absorption and apparent volume fixed. The difference between two evening concentrations then measures the effect of timing for that simulated half-life. The resulting percentiles describe the spread under our distribution assumption. [Oral study, Table 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC3603218/#tab1)
 
 ## 4. Preliminary results
 
@@ -43,9 +43,11 @@ The term (k_aG) leaves the absorption site and enters the central compartment. T
 
 The first three files describe the same oral experiment. The fourth comes from a separate withdrawal study. [Teekachunhatean et al., original plasma experiment](https://pmc.ncbi.nlm.nih.gov/articles/PMC3603218/) · [Lin et al., original saliva experiment and supplement](https://pmc.ncbi.nlm.nih.gov/articles/PMC8849224/#SM1)
 
-**Can the models describe a single serving?** Adding gradual absorption reduced RMSE on the four reserved observations from **0.276 to 0.181 mg/L**. These observations test prediction at other times on the same group-average curve. The candidate fit gave an effective half-life of 4.17 h. This fitted value drives the fixed-parameter schedules below, while the random scenarios use the published half-life moments. [Fit metrics](output/model_evaluation.csv)
+**How well do the two models predict a single dose?** We fitted both models to the six black dots and saved the four red squares for evaluation. The dashed blue curve peaks immediately. The solid orange curve captures the initial rise as caffeine enters the bloodstream. The short vertical bars show uncertainty from reading the published figure.
 
-![Single-dose plasma observations and fitted baseline and absorption models](output/model_fit.png)
+![Single-dose plasma curves with holdout RMSE for each model](output/model_fit.png)
+
+The two numbers on the right measure prediction error at the four withheld times. Allowing time for absorption reduced root mean squared error (RMSE) from **0.276 to 0.181 mg/L**, about **35%**. All four points come from the same group-average curve. We used the gradual absorption model for the schedule comparison, with a fitted half-life of 4.17 hours. [Fit metrics](output/model_evaluation.csv)
 
 **What changes when we split the morning dose?** Each row below uses the fitted absorption model and a total intake of 200 mg. The peak is the maximum between 08:00 and 22:00.
 
@@ -56,17 +58,19 @@ The first three files describe the same oral experiment. The fourth comes from a
 
 ![Predicted plasma concentration over time under two equal-total-dose schedules](output/schedule_comparison.png)
 
-Splitting the morning dose with a serving at 14:00 lowers the predicted peak and leaves more caffeine in plasma at 22:00. In the random half-life scenarios, the split-at-14:00 schedule exceeds the morning-only schedule at 22:00 by a median **0.47 mg/L**, with a central 95% scenario interval of **0.27 to 0.52 mg/L**. [Schedule metrics](output/schedule_metrics.csv)
+The afternoon dose has six fewer hours to clear. With the fitted parameters, splitting the dose lowers the peak and raises the predicted concentration at 22:00 by about **0.44 mg/L**.
 
-The blue and orange dashed lines mark the median concentrations at 22:00 for the morning-only (0.66 mg/L) and split (1.12 mg/L) schedules. Each half-life contributes one observation to each distribution.
+**How does the result vary across 5,000 simulated half-lives?** Each sampled half-life contributes one evening concentration to each histogram. The dashed lines mark the medians of **0.66 mg/L** for the morning-only schedule (blue) and **1.12 mg/L** for the split schedule (orange). The distributions overlap because clearance varies across simulations.
 
 ![Simulated evening concentrations for the two schedules across 5,000 paired draws.](output/monte_carlo.png)
 
+For each simulated half-life, we also subtracted the morning-only concentration from the split concentration. The median paired increase was **0.47 mg/L**, with the middle 95% of simulated increases between **0.27 and 0.52 mg/L**. [Schedule metrics](output/schedule_metrics.csv)
+
 ## 5. Challenges and assumptions
 
-- **Assume the individual difference to be a normal distribution.** 
+- **Variation in elimination.** We assume a lognormal distribution for half-life. The study reports its mean and standard deviation, but the distribution shape remains uncertain.
 - **Predicting a second dose.** Linear absorption and elimination allow doses to add together. Using a single-dose experiment to predict a 200 mg repeated-intake schedule depends on that assumption. A measured repeat-dose plasma curve would test it directly.
-- **Psychological factors are ignored.** 
+- **Scope of the model.** We predict plasma concentration. Assessing perceived alertness would require additional observations.
 
 ## 6. Project plan
 
