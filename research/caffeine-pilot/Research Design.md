@@ -13,7 +13,7 @@ The reference setting is a caffeine-free starting morning, with illustrative inp
 - **Case 1: concentration versus spacing.** Compare 200 mg at 08:00 against 100 mg at 08:00 plus 100 mg at 14:00. Both supply 200 mg. Compare the maximum plasma concentration between 08:00 and 22:00, concentration at 22:00, and residual concentration at 08:00 the next morning before any further intake.
 - **Case 2: timing the second serving.** Compare 100 mg at 08:00 plus 100 mg at 12:00 against 100 mg at 08:00 plus 100 mg at 16:00. This isolates the timing of the second serving while holding both dose sizes fixed.
 
-The answer is the paired change in these outcomes, its range under plausible clearance variation, and its dependence on model choice. The sign of some timing effects follows directly from exponential decay; the research contribution is quantifying the effect and establishing whether the approximation is supported. Do not present an inevitable sign as a newly discovered biological result. Evening concentration is a pharmacokinetic outcome; it does not establish sleep impairment or alertness.
+Both fitted models predict all three outcomes for each schedule. The random half-life simulations quantify the paired difference in 22:00 concentration for each case. The sign of some timing effects follows directly from exponential decay; the research contribution is quantifying the effect and establishing whether the approximation is supported. Do not present an inevitable sign as a newly discovered biological result. Evening concentration is a pharmacokinetic outcome; it does not establish sleep impairment or alertness.
 
 ## 2. Baseline and candidate
 
@@ -35,7 +35,7 @@ At administration time t_j:
 X(t_j^+)=X(t_j^-)+D_j.
 \]
 
-For a finite drinking duration, replace the jump with \(\dot X=u(t)-k_eX\), where u is ingested caffeine mass per hour. This baseline assumes that ingestion immediately supplies the central state. It is useful for late decay but cannot describe a delayed oral peak.
+The pilot uses instantaneous dose inputs for all four schedules. A future model for a finite drinking duration would replace the jump with \(\dot X=u(t)-k_eX\), where u is ingested caffeine mass per hour. This baseline assumes that ingestion immediately supplies the central state. It is useful for late decay but cannot describe a delayed oral peak.
 
 ### Candidate: absorption depot plus central compartment
 
@@ -62,7 +62,7 @@ The candidate adds a physically motivated delay and a second meaningful state. I
 
 Important assumptions are constant clearance within the simulated day, approximately dose-proportional kinetics over the chosen input range, a constant observation scale, and an initially caffeine-free system. Meals, formulation changes, adaptation during prolonged intake, smoking, and other physiological differences can violate those assumptions. The short intake in the calibration experiment is represented as a bolus; a 20-minute drink should instead use a finite input. White et al. supply an original experiment on this distinction [2].
 
-Oral curves do not independently identify F and V. There is also an absorption/elimination exchange ambiguity without external constraints. The pilot selects k_a>k_e, consistent with rapid absorption and slower terminal elimination in the cited studies. Nine successful starting values under that constraint are an optimizer check, not proof of general identifiability. A model fitted to a group mean has effective parameters; they need not equal the mean of the participants' parameters.
+Oral curves do not independently identify F and V. There is also an absorption/elimination exchange ambiguity without external constraints. The pilot selects k_a>k_e, consistent with rapid absorption and slower terminal elimination in the cited studies. Agreement across nine starting values checks sensitivity to initialization under this constraint. A model fitted to a group mean has effective parameters; they need not equal the mean of the participants' parameters.
 
 ## 3. Data audit and model-to-data mapping
 
@@ -86,7 +86,7 @@ The original `Data_Sheet_1.docx` supplement to Lin et al. was inspected during s
 | Required quantity | Original dataset and exact source field | Local field, units, sampling | Use and status |
 |---|---|---|---|
 | C_p(t), observed output | [1], Figure 2, CC open triangles | `teekachunhatean2013_cc_digitized.csv`: `time_h`, `mean_mg_L`, `pixel_y`, `extraction_envelope_mg_L`, `split`; mg/L | Ten approximate group-mean points. Times are 10, 20, 30, 40, 60, 90, 120, 240, 480, 720 min. Manual y readings use 69 pixels per mg/L and a +/-3 pixel envelope. Fit six and reserve four. Not individual records. |
-| Predose C_0 | [1], Methods 2.6; predose sample is part of protocol | No numerical individual predose field supplied; assay LLOQ 0.1 mg/L in Methods 2.8 | Long abstention makes zero a useful starting assumption. Test C_0 between 0 and 0.1 mg/L; no claim that individual zero values were verified. |
+| Predose C_0 | [1], Methods 2.6; predose sample is part of protocol | No numerical individual predose field supplied; assay LLOQ 0.1 mg/L in Methods 2.8 | Long abstention makes zero a useful starting assumption. A future sensitivity analysis will vary C_0 from 0 to 0.1 mg/L. The current nonzero-initial-state test checks the solver against exponential decay at one starting amount. |
 | D_j and short input duration | [1], Results paragraph 1; Methods 2.4 | `teekachunhatean2013_protocol.csv`: `dose_mg=96.34`, `dose_sd_mg=1.39`, `assayed_servings=6`, `consumption_max_minutes=1` | Dose sets the input. SD describes six assayed servings, not participant-to-participant intake or biological variability. |
 | G, absorption state | No direct gut measurements in these studies | No observation field; mg, continuously simulated | Latent state reconstructed under the assumed absorption law. G(0^+)=D for an isolated bolus. Cannot validate gut amount independently. |
 | X, central state | Plasma concentrations in [1]; no direct whole-body mass measurement | Derived as V_e C_p; mg dose equivalents | Model state, not an independently measured body burden. |
@@ -108,8 +108,8 @@ The previously found FAIRDOM/PK-DB records remain discovery leads rather than ac
 ### Fit and comparison
 
 1. Fix the split before optimization: calibration at 10, 30, 60, 120, 240, 720 min; holdout at 20, 40, 90, 480 min. This split was fixed before fitting in the pilot, but was not prospectively registered or blinded.
-2. Fit both models on the same six group-mean points with least-squares concentration error using `fminsearch`. The baseline estimates k_e and V_e; the candidate also estimates k_a. Optimize transformed positive parameters, impose k_a>k_e, and inspect multiple starting values and broad parameter bounds. The pilot bounds are k_e in [0.02,1] h^-1, V_e in [5,150] L, and k_a<100 h^-1; these are numerical guardrails, not empirical population ranges.
-3. Evaluate held-out RMSE without refitting. Inspect early and late residuals separately: a single RMSE can reward the peak while missing late clearance. Repeat fitting with a predeclared late-tail/log-error sensitivity analysis in the final report, without selecting its winner on repeatedly reused holdout points.
+2. Fit both models on the same six group-mean points with least-squares concentration error using `fminsearch`. The baseline estimates k_e and V_e; the candidate also estimates k_a. Optimize transformed positive parameters, impose k_a>k_e, and inspect multiple starting values and broad parameter bounds. The pilot bounds are k_e in [0.02,1] h^-1, V_e in [5,150] L, and k_a<=100 h^-1; these are numerical guardrails, not empirical population ranges.
+3. Evaluate held-out RMSE without refitting. For the final report, inspect early and late residuals separately because a single RMSE can reward the peak while missing late clearance. Repeat fitting with a predeclared late-tail/log-error sensitivity analysis in the final report, without selecting its winner on repeatedly reused holdout points.
 4. Use original Table 1 exposure summaries as consistency checks, with their dependence acknowledged. The pilot also includes a deliberately separate exercise matching mean peak, mean peak time, and mean half-life (detailed outputs require diagnostic mode); it overpredicts unused AUC summaries by about 13-16%. Those parameters are not used for the main fitted-curve schedule predictions.
 5. Treat the Lin withdrawal endpoint as a separate-study stress test, not a clean replication. It differs in habitual intake, dosing history, observation matrix, and cohort. Obtain exact individual timestamps and histories before claiming a full external trajectory validation. White et al. offer a second plasma study, but its mixed cohort and formulation/input conditions also require reconciliation before direct numerical pooling.
 
@@ -127,12 +127,12 @@ H=\exp(\mu+\sigma Z),\ Z\sim N(0,1).
 
 This is a positive distribution selected to match two moments; the study does not establish lognormality or a general population distribution. The pilot uses 5,000 paired draws, seed 212, holding V_e and k_a fixed. It consequently omits their variability and correlations. Seng et al. independently support the relevance of interindividual variability [3], but their abstract does not provide a joint parameter covariance suitable for importing a full multivariate distribution.
 
-Repeated runs describe conditional ranges of paired differences in C_22. Report medians and 2.5th/97.5th scenario percentiles, explicitly separated from confidence intervals for a population mean. Do not interpret the fraction of virtual runs as an empirically validated probability for students or patients. Check an alternative bounded range or distribution to show dependence on the assumed variability law.
+Repeated runs describe conditional ranges of paired differences in C_22. Report medians and 2.5th/97.5th scenario percentiles, explicitly separated from confidence intervals for a population mean. Do not interpret the fraction of virtual runs as an empirically validated probability for students or patients. For the final report, repeat the paired simulation with an alternative half-life distribution. The current diagnostic grid varies one fixed half-life at a time.
 
 Keep three other uncertainties separate:
 
 - Digitization: repeat extraction independently; diagnostic mode (`run_caffeine_pilot(true)`) perturbs calibration means uniformly within +/-3 pixels for 100 refits, seed 213. Uniformity is a sensitivity device, not an inferred measurement-error law. Holdout points also need independent re-reading.
-- Parameter estimation: profile k_a and k_e and inspect near-optimal parameter combinations. Similar multistart answers under one constraint do not prove physiological identification. Do not bootstrap ten dependent means as if they were ten independent participants.
+- Parameter estimation: in the final report, profile k_a and k_e and inspect near-optimal parameter combinations. Similar multistart answers under one constraint do not prove physiological identification. Do not bootstrap ten dependent means as if they were ten independent participants.
 - Model discrepancy: compare the baseline and candidate and inspect persistent tail errors. Do not remove a failed external check by adding unidentifiable compartments.
 
 ### Sensitivity with a purpose
@@ -151,7 +151,7 @@ The first plot is `output/model_fit.png`: two fitted curves, six calibration mea
 
 Verified in MATLAB R2025b:
 
-- Candidate fitted effective parameters: k_a approximately 4.43 h^-1, k_e approximately 0.166 h^-1, V_e approximately 39.9 L; effective half-life about 4.17 h. All nine candidate starts converged to the same constrained solution in this exercise.
+- Candidate fitted effective parameters: k_a approximately 4.43 h^-1, k_e approximately 0.166 h^-1, V_e approximately 39.9 L; effective half-life about 4.17 h. The nine candidate starts returned numerically similar estimates under the imposed constraints. The pilot records the estimates and objective values for each start. Optimizer exit flags were not recorded.
 - Calibration RMSE: baseline 0.389, candidate 0.108 mg/L. Withheld-point RMSE: baseline 0.276, candidate 0.181 mg/L. This is descriptive evidence for an absorption delay in this group mean, not participant-level validation or a significance test.
 - Known single-dose, repeated-dose, nonzero-initial-state, nonnegativity, mass-balance, and solver-precision checks passed. Analytic/ODE discrepancies were small; tightening tolerances changed the summary-anchor AUC by about 3e-11 relative. A separate check also verifies the fitted curve numerically.
 - The Lin endpoint ratio is 0.05/0.46=0.109 over 19 h. The fitted curve rate predicts 0.043; the published 4.87 h half-life predicts 0.067. The external tail is therefore not reproduced by either point estimate. Ratios of group means, assay background, and cohort/input differences prevent this from identifying a unique biological explanation. The last observed mean is near the lower end of the stated assay calibration range.
@@ -167,7 +167,7 @@ For the final report:
 
 1. Have a second group member digitize the original CC curve and compare readings; reconcile discrepancies larger than about 0.05 mg/L. Finalize predose and time-origin handling.
 2. Freeze a fitting/evaluation protocol, assess early and late residuals, profile identifiable parameters, and keep source/measurement uncertainty separate from between-person scenarios.
-3. Complete the two equal-dose case studies and half-life/absorption sensitivities. Compare baseline predictions after fitting it independently to the same calibration data.
+3. Interpret the completed equal-dose comparisons and one-at-a-time sensitivity runs. Use the existing baseline and candidate predictions to quantify how model choice changes each schedule comparison.
 4. Attempt the independent withdrawal-period test if records become available. Otherwise retain the observed failure and bounded interpretation.
 5. Report equations, assumptions, source provenance, numerical verification, observational evaluation, uncertainty, and conclusions restricted to concentration dynamics.
 
