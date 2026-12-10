@@ -28,7 +28,7 @@ The term (k_aG) leaves the absorption site and enters the central compartment. T
 
 **Comparison model and fitting.** The baseline puts each dose directly into the central compartment and uses (dB/dt=-k_eB). Its peak occurs immediately after a single dose. We fit each model independently to the same six plasma observations and compare predictions at four reserved times using root mean squared error (RMSE, mg/L). MATLAB provides the fitting routine and ODE solver in one runnable pilot. We compare the numerical solution with the analytical solution and check mass balance. [MATLAB pilot](run_caffeine_pilot.m)
 
-**Where randomness enters.** The oral study reported a mean half-life of 4.87 h and an SD of 1.39 h. We assume a positive lognormal distribution with those moments and draw 5,000 half-lives with a fixed seed. Each draw gives an elimination rate through (k_e=\ln(2)/t_{1/2}). Within a draw, we use the same rate for every schedule and keep absorption and apparent volume fixed. The difference between two evening concentrations then measures the effect of timing for that simulated half-life. The resulting percentiles describe the spread under our distribution assumption. [Oral study, Table 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC3603218/#tab1)
+**Paired Monte Carlo simulation.** The oral study reported a mean half-life of 4.87 h and an SD of 1.39 h. We assume a positive lognormal distribution with those moments and draw 5,000 half-lives with a fixed seed. Each draw gives an elimination rate through (k_e=\ln(2)/t_{1/2}). Within a draw, we use the same rate for every schedule and keep absorption and apparent volume fixed. The difference between two evening concentrations then measures the effect of timing for that simulated half-life. The resulting percentiles describe the spread under our distribution assumption. [Oral study, Table 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC3603218/#tab1)
 
 ## 4. Preliminary results
 
@@ -47,18 +47,18 @@ The first three files describe the same oral experiment. The fourth comes from a
 
 ![Single-dose plasma observations and fitted baseline and absorption models](output/model_fit.png)
 
-**What changes when we move the second serving?** Each row below uses the fitted absorption model and a total intake of 200 mg. The peak is the maximum between 08:00 and 22:00.
+**What changes when we split the morning dose?** Each row below uses the fitted absorption model and a total intake of 200 mg. The peak is the maximum between 08:00 and 22:00.
 
 | Simulated schedule | Peak (mg/L) | At 22:00 (mg/L) |
 |---|---:|---:|
 | 200 mg at 08:00 | 4.41 | 0.51 |
 | 100 mg at 08:00 and 14:00 | 3.06 | 0.94 |
-| 100 mg at 08:00 and 12:00 | 3.40 | 0.75 |
-| 100 mg at 08:00 and 16:00 | 2.82 | 1.22 |
 
-![Predicted plasma concentration over time under four equal-total-dose schedules](output/schedule_comparison.png)
+![Predicted plasma concentration over time under two equal-total-dose schedules](output/schedule_comparison.png)
 
-Splitting the morning dose with a serving at 14:00 lowers the predicted peak and leaves more caffeine in plasma at 22:00. Comparing the last two rows holds both serving sizes fixed. Moving only the second serving four hours later raises the evening concentration by about **0.47 mg/L**. In the random half-life scenarios, the split-at-14:00 schedule exceeds the morning-only schedule at 22:00 by a median **0.47 mg/L**, with a central 95% scenario interval of **0.27 to 0.52 mg/L**. [Schedule metrics](output/schedule_metrics.csv)
+Splitting the morning dose with a serving at 14:00 lowers the predicted peak and leaves more caffeine in plasma at 22:00. In the random half-life scenarios, the split-at-14:00 schedule exceeds the morning-only schedule at 22:00 by a median **0.47 mg/L**, with a central 95% scenario interval of **0.27 to 0.52 mg/L**. [Schedule metrics](output/schedule_metrics.csv)
+
+![Paired evening concentration differences across 5,000 simulations. The dashed line marks the median.](output/monte_carlo.png)
 
 ## 5. Challenges and assumptions
 
@@ -71,7 +71,6 @@ Splitting the morning dose with a serving at 14:00 lowers the predicted peak and
 | Case study | Objective | Next check |
 |---|---|---|
 | One morning dose versus a morning and afternoon split | Quantify the trade-off between peak and evening concentration at the same daily intake. | Seek an independent plasma dataset with known oral doses, intake times and several samples after the second dose. Predict it with the existing parameters before considering any refit. |
-| Second serving at noon versus 16:00 | Isolate the effect of a four-hour delay with both serving sizes fixed. | Examine how the evening difference changes across elimination half-lives and how sensitive the predicted peak is to the absorption rate. |
 
 A second group member can independently read the ten original figure markers to check extraction uncertainty. If suitable repeat-dose observations remain unavailable, the final report can give the equal-dose comparisons as model predictions and document the limits of the available experimental checks.
 

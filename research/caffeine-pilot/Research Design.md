@@ -2,7 +2,7 @@
 
 Prepared 19 November 2026. Recommendation: continue as a small pharmacokinetic simulation study with empirical checks. The current evidence supports an exploratory design, not validated predictions of individual responses.
 
-## 1. Question, cases, and outcomes
+## 1. Question, comparison, and outcomes
 
 **At the same total caffeine intake, how does moving caffeine from the morning to later in the day change the peak and the amount remaining at 22:00, and how sensitive is that trade-off to clearance differences?**
 
@@ -10,10 +10,9 @@ The design has two steps. First, we estimate effective absorption and eliminatio
 
 The reference setting is a caffeine-free starting morning, with illustrative inputs expressed in measured caffeine mass. A 100 mg serving is a modelling input, not a claim that all cups contain 100 mg. Calibration comes from healthy young men; extrapolation to other groups is not established.
 
-- **Case 1: concentration versus spacing.** Compare 200 mg at 08:00 against 100 mg at 08:00 plus 100 mg at 14:00. Both supply 200 mg. Compare the maximum plasma concentration between 08:00 and 22:00, concentration at 22:00, and residual concentration at 08:00 the next morning before any further intake.
-- **Case 2: timing the second serving.** Compare 100 mg at 08:00 plus 100 mg at 12:00 against 100 mg at 08:00 plus 100 mg at 16:00. This isolates the timing of the second serving while holding both dose sizes fixed.
+- **Morning-only versus split intake.** Compare 200 mg at 08:00 against 100 mg at 08:00 plus 100 mg at 14:00. Both supply 200 mg. Compare the maximum plasma concentration between 08:00 and 22:00, concentration at 22:00, and residual concentration at 08:00 the next morning before any further intake.
 
-Both fitted models predict all three outcomes for each schedule. The random half-life simulations quantify the paired difference in 22:00 concentration for each case. The sign of some timing effects follows directly from exponential decay; the research contribution is quantifying the effect and establishing whether the approximation is supported. Do not present an inevitable sign as a newly discovered biological result. Evening concentration is a pharmacokinetic outcome; it does not establish sleep impairment or alertness.
+Both fitted models predict all three outcomes for each schedule. The random half-life simulations quantify the paired difference in 22:00 concentration for the split versus morning-only comparison. The sign of some timing effects follows directly from exponential decay; the research contribution is quantifying the effect and establishing whether the approximation is supported. Do not present an inevitable sign as a newly discovered biological result. Evening concentration is a pharmacokinetic outcome; it does not establish sleep impairment or alertness.
 
 ## 2. Baseline and candidate
 
@@ -35,7 +34,7 @@ At administration time t_j:
 X(t_j^+)=X(t_j^-)+D_j.
 \]
 
-The pilot uses instantaneous dose inputs for all four schedules. A future model for a finite drinking duration would replace the jump with \(\dot X=u(t)-k_eX\), where u is ingested caffeine mass per hour. This baseline assumes that ingestion immediately supplies the central state. It is useful for late decay but cannot describe a delayed oral peak.
+The pilot uses instantaneous dose inputs for both schedules. A future model for a finite drinking duration would replace the jump with \(\dot X=u(t)-k_eX\), where u is ingested caffeine mass per hour. This baseline assumes that ingestion immediately supplies the central state. It is useful for late decay but cannot describe a delayed oral peak.
 
 ### Candidate: absorption depot plus central compartment
 
@@ -68,7 +67,7 @@ Oral curves do not independently identify F and V. There is also an absorption/e
 
 ### How we built the four input CSVs
 
-We created the four CSVs in `data/` directly from two original human studies and their supplementary material. The papers' reference lists contributed no observations to these files. MATLAB reads the prepared CSVs before it fits the models and simulates our four 200 mg intake schedules.
+We created the four CSVs in `data/` directly from two original human studies and their supplementary material. The papers' reference lists contributed no observations to these files. MATLAB reads the prepared CSVs before it fits the models and simulates our two 200 mg intake schedules.
 
 | Input file | Original source and how we built the CSV | How the pilot uses it |
 |---|---|---|
@@ -113,7 +112,15 @@ The previously found FAIRDOM/PK-DB records remain discovery leads rather than ac
 4. Use original Table 1 exposure summaries as consistency checks, with their dependence acknowledged. The pilot also includes a deliberately separate exercise matching mean peak, mean peak time, and mean half-life (detailed outputs require diagnostic mode); it overpredicts unused AUC summaries by about 13-16%. Those parameters are not used for the main fitted-curve schedule predictions.
 5. Treat the Lin withdrawal endpoint as a separate-study stress test, not a clean replication. It differs in habitual intake, dosing history, observation matrix, and cohort. Obtain exact individual timestamps and histories before claiming a full external trajectory validation. White et al. offer a second plasma study, but its mixed cohort and formulation/input conditions also require reconciliation before direct numerical pooling.
 
-### Meaningful randomness
+### Paired Monte Carlo simulation
+
+How much does moving a dose change evening concentration when elimination speed varies? For each sampled half-life, we evaluate both schedules and subtract the reference concentration at 22:00 within each pair. The pilot reports these Monte Carlo estimates in `schedule_metrics.csv`.
+
+| Comparison at 22:00 | Median difference (mg/L) | Middle 95% of simulated differences (mg/L) |
+|---|---:|---:|
+| Split at 08:00 and 14:00 minus all at 08:00 | 0.468 | 0.268 to 0.521 |
+
+[The Monte Carlo histogram](output/monte_carlo.png) shows the split schedule minus the morning-only schedule. The dashed line marks the median.
 
 The primary random quantity is the **between-person elimination half-life H**. Draw it once for a virtual person and hold it constant throughout that person's day and across both compared schedules. This represents biological clearance variation, not random noise injected into the bloodstream at every solver step.
 
@@ -145,7 +152,7 @@ For the split 08:00/14:00 schedule, the pilot's C_22 ranges from about 0.19 to 2
 
 Open this directory in MATLAB and run `run_caffeine_pilot`. It needs base MATLAB only. Included source-derived CSVs make the run independent of future website availability.
 
-Normal execution saves two figures and three tables. Fitted parameters and RMSE are in `output/model_evaluation.csv`; schedule metrics and paired scenario percentiles are in `output/schedule_metrics.csv`; numerical, AUC, and external diagnostics are consolidated in `output/checks.csv`. Optional details go to `output/diagnostics/`.
+Normal execution saves three figures and three tables. Fitted parameters and RMSE are in `output/model_evaluation.csv`; schedule metrics and paired scenario percentiles are in `output/schedule_metrics.csv`; numerical, AUC, and external diagnostics are consolidated in `output/checks.csv`. Optional details go to `output/diagnostics/`.
 
 The first plot is `output/model_fit.png`: two fitted curves, six calibration means, four withheld means, and a descriptive RMSE comparison. Extraction bars represent the +/-3-pixel reading envelope, not participant SDs or confidence intervals.
 
@@ -155,19 +162,19 @@ Verified in MATLAB R2025b:
 - Calibration RMSE: baseline 0.389, candidate 0.108 mg/L. Withheld-point RMSE: baseline 0.276, candidate 0.181 mg/L. This is descriptive evidence for an absorption delay in this group mean, not participant-level validation or a significance test.
 - Known single-dose, repeated-dose, nonzero-initial-state, nonnegativity, mass-balance, and solver-precision checks passed. Analytic/ODE discrepancies were small; tightening tolerances changed the summary-anchor AUC by about 3e-11 relative. A separate check also verifies the fitted curve numerically.
 - The Lin endpoint ratio is 0.05/0.46=0.109 over 19 h. The fitted curve rate predicts 0.043; the published 4.87 h half-life predicts 0.067. The external tail is therefore not reproduced by either point estimate. Ratios of group means, assay background, and cohort/input differences prevent this from identifying a unique biological explanation. The last observed mean is near the lower end of the stated assay calibration range.
-- Illustrative candidate predictions in Case 1: all-morning peak 4.41 mg/L and C_22 0.51 mg/L; split-day peak 3.06 and C_22 0.94 mg/L. In Case 2, moving the second serving from noon to 16:00 changes C_22 from 0.75 to 1.22 mg/L. These are simulations under fitted effective parameters, not observations of those schedules.
+- Illustrative candidate predictions: all-morning peak 4.41 mg/L and C_22 0.51 mg/L; split-day peak 3.06 and C_22 0.94 mg/L. These are simulations under fitted effective parameters, not observations of those schedules.
 
 **Biggest unresolved issue:** whether an effective clearance rate fitted to one aggregate single-dose experiment can support late-residual predictions in repeated consumers. The current external endpoint comparison exposes this issue rather than resolving it.
 
 **Exact next check:** obtain the Lin participant-level caffeine concentrations, sample timestamps, capsule history, assay quantification/background information, and participant/period identifiers. Fit clearance and observation scale using the caffeine condition, then predict the separate withdrawal period without retuning clearance. First resolve the day-9 dosing inconsistency between the article text and Figure 1. A draft data request can be prepared, but none has been sent. If the records remain unavailable, retain the restricted model-based scope and report the external discrepancy; do not claim validated individual probabilities.
 
-For the presentation, show the question, the two-state mass-flow equations, the first plot, the two schedule comparisons, and this external limitation. The pilot is enough to demonstrate feasibility and the need for critical validation.
+For the presentation, show the question, the two-state mass-flow equations, the first plot, the schedule comparison, and this external limitation. The pilot is enough to demonstrate feasibility and the need for critical validation.
 
 For the final report:
 
 1. Have a second group member digitize the original CC curve and compare readings; reconcile discrepancies larger than about 0.05 mg/L. Finalize predose and time-origin handling.
 2. Freeze a fitting/evaluation protocol, assess early and late residuals, profile identifiable parameters, and keep source/measurement uncertainty separate from between-person scenarios.
-3. Interpret the completed equal-dose comparisons and one-at-a-time sensitivity runs. Use the existing baseline and candidate predictions to quantify how model choice changes each schedule comparison.
+3. Interpret the completed equal-dose comparison and one-at-a-time sensitivity runs. Use the existing baseline and candidate predictions to quantify how model choice changes the schedule comparison.
 4. Attempt the independent withdrawal-period test if records become available. Otherwise retain the observed failure and bounded interpretation.
 5. Report equations, assumptions, source provenance, numerical verification, observational evaluation, uncertainty, and conclusions restricted to concentration dynamics.
 

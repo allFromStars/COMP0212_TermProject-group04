@@ -7,10 +7,11 @@ __pycache__/
 /research/caffeine-pilot/sources/*
 !/research/caffeine-pilot/sources/retrieval_manifest.json
 
-# Keep five main results; detailed diagnostics and legacy results stay local.
+# Keep six main results; detailed diagnostics and legacy results stay local.
 /research/caffeine-pilot/output/*
 !/research/caffeine-pilot/output/model_fit.png
 !/research/caffeine-pilot/output/schedule_comparison.png
 !/research/caffeine-pilot/output/model_evaluation.csv
 !/research/caffeine-pilot/output/schedule_metrics.csv
 !/research/caffeine-pilot/output/checks.csv
+!/research/caffeine-pilot/output/monte_carlo.png

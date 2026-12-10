@@ -1,5 +1,5 @@
 function run_caffeine_pilot(saveDiagnostics)
-% Default: two figures and three tables in output/.
+% Default: three figures and three tables in output/.
 % Use run_caffeine_pilot(true) for additional diagnostics and sensitivity runs.
 % Model: G'=-ka*G, B'=ka*G-ke*B, C=B/V. V is apparent volume V/F.
 % Units: h, mg oral-dose equivalents, 1/h, L and mg/L.
@@ -146,58 +146,70 @@ ylabel('RMSE (mg/L)'); legend('Calibration','Within-curve holdout');
 title('Withheld points from the same curve', 'FontSize',12);
 exportgraphics(f,fullfile(out,'model_fit.png'),'Resolution',180); close(f);
 
-%% Use the curve-fitted parameters to predict four 200 mg schedules
+%% Use the curve-fitted parameters to predict two 200 mg schedules
 % t=0 is 08:00, t=14 is 22:00, and t=24 is next-day 08:00.
-scheduleNames = ["200mg_08";"100mg_08_14";"100mg_08_12";"100mg_08_16"];
-times = {0,[0,6],[0,4],[0,8]}; doses = {200,[100,100],[100,100],[100,100]};
+scheduleNames = ["200mg_08";"100mg_08_14"];
+times = {0,[0,6]}; doses = {200,[100,100]};
 ts = (0:0.01:24)';
 f = figure('Visible','off','Position',[100,100,1100,450]);
-results = zeros(4,7);
-for k=1:4
+labels = ["200 mg at 08:00","100 mg at 08:00 and 14:00"];
+results = zeros(2,7);
+for k=1:2
     a = analytic(ts,times{k},doses{k},ka,ke,V);
     b = analytic(ts,times{k},doses{k},Inf,ke0,V0);
     results(k,:) = [max(a(ts<=14)),a(ts==14),a(end),max(b(ts<=14)),b(ts==14),b(end),sum(doses{k})];
-    subplot(1,2,1+(k>2)); hold on;
-    plot(ts,a,'LineWidth',1.6,'DisplayName',strrep(scheduleNames(k),'_',' '));
+    hold on;
+    plot(ts,a,'LineWidth',1.6,'DisplayName',labels(k));
 end
-for k=1:2
-    subplot(1,2,k); xline(14,':','22:00','HandleVisibility','off'); xlabel('Hours after 08:00');
-    ylabel('Plasma caffeine (mg/L)'); legend('Location','northeast'); grid on;
-end
+xline(14,':','22:00','HandleVisibility','off');
+xticks(0:2:24);
+xticklabels(compose('%02d:00',mod(8:2:32,24)));
+xlabel('Time of day'); ylabel('Plasma caffeine (mg/L)');
+legend('Location','northeast'); grid on;
+set(gca,'FontSize',14);
 exportgraphics(f,fullfile(out,'schedule_comparison.png'),'Resolution',180); close(f);
 scheduleMetrics = [table(scheduleNames),array2table(results,'VariableNames', ...
     {'candidate_peak_to_22','candidate_at_22','candidate_next_08','baseline_peak_to_22', ...
     'baseline_at_22','baseline_next_08','total_dose_mg'})];
 
-% Random clearance uses published half-life moments, not the fitted half-life.
+%% Paired Monte Carlo simulation of evening concentration differences
+% Reuse each sampled half-life across both schedules.
 rng(212,'twister'); n = 5000;
 muH = getMean("half_life"); sdH = S.sd(S.metric=="half_life");
 sigma = sqrt(log(1+(sdH/muH)^2)); mu = log(muH)-sigma^2/2;
 half = exp(mu+sigma*randn(n,1));
-c22 = zeros(n,4);
+c22 = zeros(n,2);
 for j=1:n
-    for k=1:4
+    for k=1:2
         c22(j,k) = analytic(14,times{k},doses{k},ka,log(2)/half(j),V);
     end
 end
-delta = [c22(:,2)-c22(:,1),c22(:,4)-c22(:,3)];
-q = zeros(2,3);
-for k=1:2, q(k,:) = localQuantile(delta(:,k),[0.025,0.5,0.975]); end
-% Quantiles are conditional scenario ranges, not population confidence limits.
-scheduleMetrics.paired_reference = ["";scheduleNames(1);"";scheduleNames(3)];
-pairedQuantiles=nan(4,3); pairedQuantiles([2,4],:)=q;
+delta = c22(:,2)-c22(:,1);
+q = localQuantile(delta,[0.025,0.5,0.975]);
+scheduleMetrics.paired_reference = ["";scheduleNames(1)];
+pairedQuantiles = [nan(1,3);q];
 scheduleMetrics.scenario_delta22_p025=pairedQuantiles(:,1);
 scheduleMetrics.scenario_delta22_median=pairedQuantiles(:,2);
 scheduleMetrics.scenario_delta22_p975=pairedQuantiles(:,3);
 writetable(scheduleMetrics,fullfile(out,'schedule_metrics.csv'));
+
+f = figure('Visible','off','Color','w','Position',[100,100,1100,430]);
+histogram(delta,40,'FaceColor',[0.03 0.45 0.42],'EdgeColor','white');
+xline(q(2),'--','LineWidth',2);
+title(sprintf('Median %.3f mg/L   |   Middle 95%%: %.3f to %.3f mg/L',q(2),q(1),q(3)));
+xlabel('22:00 concentration difference, split minus morning only (mg/L)');
+ylabel('Number of simulations');
+set(gca,'FontSize',15,'Box','off','YGrid','on');
+exportgraphics(f,fullfile(out,'monte_carlo.png'),'Resolution',160);
+close(f);
 
 %% Additional diagnostics are computed or saved only when requested
 if saveDiagnostics
     writetable(array2table(fitRows,'VariableNames',{'sse','ka_per_h','ke_per_h','apparent_volume_L'}), ...
         fullfile(diag,'curve_multistart.csv'));
     writetable([R,table(fitBaseline,fitCandidate)],fullfile(diag,'curve_predictions.csv'));
-    writetable(table(half,c22(:,1),c22(:,2),c22(:,3),c22(:,4),'VariableNames', ...
-        {'half_life_h','c22_all_morning','c22_split_14','c22_split_12','c22_split_16'}), ...
+    writetable(table(half,c22(:,1),c22(:,2),'VariableNames', ...
+        {'half_life_h','c22_all_morning','c22_split_14'}), ...
         fullfile(diag,'scenario_draws.csv'));
     % Perturb calibration readings only; holdout readings stay fixed.
     rng(213,'twister'); perturb=zeros(100,5);
