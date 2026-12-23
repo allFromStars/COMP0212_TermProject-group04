@@ -150,11 +150,21 @@ For the split 08:00/14:00 schedule, the pilot's C_22 ranges from about 0.19 to 2
 
 ## 5. Runnable pilot and actual findings
 
-Open this directory in MATLAB and run `run_caffeine_pilot`. It needs base MATLAB only. Included source-derived CSVs make the run independent of future website availability.
+From the repository root in MATLAB, run both lines to reproduce the report. The included CSV files allow the model to run offline in base MATLAB.
 
-Normal execution saves three figures and three tables. Fitted parameters and RMSE are in `output/model_evaluation.csv`; schedule metrics and paired scenario percentiles are in `output/schedule_metrics.csv`; numerical, AUC, and external diagnostics are consolidated in `output/checks.csv`. Optional details go to `output/diagnostics/`.
+```matlab
+cd research/caffeine-pilot
+run_caffeine_pilot(true)
+```
 
-The first plot is `output/model_fit.png`: two fitted curves, six calibration means, four withheld means, and a descriptive RMSE comparison. Extraction bars represent the +/-3-pixel reading envelope, not participant SDs or confidence intervals.
+The full run generates four figures in `output/` and saves detailed diagnostics in `output/diagnostics/`.
+
+- [Half-life distribution](output/lognormal_half_life.png) compares the 5,000 sampled half-lives with the assumed lognormal density. The main function passes the same draws used in the paired simulation to `plot_half_life.m`.
+- [Model fit](output/model_fit.png) compares both models with the single-dose observations. The error bars show the three-pixel reading envelope.
+- [Schedule comparison](output/schedule_comparison.png) shows the fitted model's predictions for both schedules over 24 hours.
+- [Monte Carlo comparison](output/monte_carlo.png) shows the two distributions of predicted concentrations at 22:00.
+
+The shorter command `run_caffeine_pilot` skips the half-life plot and detailed diagnostics. Both modes write fitted parameters and RMSE to `output/model_evaluation.csv`, schedule outcomes and paired percentiles to `output/schedule_metrics.csv`, and numerical checks, AUC diagnostics and external comparisons to `output/checks.csv`.
 
 Verified in MATLAB R2025b:
 

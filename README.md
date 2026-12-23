@@ -1,15 +1,6 @@
-# COMP0212_TermProject-group04
+# COMP0212 Group 04 — Single versus split caffeine dosing
 
 We use a published single-dose caffeine experiment to estimate how quickly plasma concentration rises and falls. We then use the fitted model to predict what happens when the same daily intake is taken at breakfast or split between breakfast and the afternoon.
-
-## Report figures
-
-1. **How well does the model describe one serving?** The study measured plasma concentration after a single 96.34 mg dose. We fit the models to six group-average observations and check their predictions at four other times on the same curve. [Observed and fitted concentrations](research/caffeine-pilot/output/model_fit.png)
-2. **What happens if we move half the caffeine to the afternoon?** Using the fitted parameters, we simulate 200 mg at breakfast and compare it with 100 mg at breakfast plus 100 mg at 14:00. Compare the heights of the peaks, then read both curves at 22:00. These curves are predictions for schedules we chose. [Simulated drinking schedules](research/caffeine-pilot/output/schedule_comparison.png)
-3. **How is individual variation modelled?** [The half-life histogram](research/caffeine-pilot/output/lognormal_half_life.png) compares the 5,000 simulated draws with the assumed lognormal density (mean 4.87 h, SD 1.39 h).
-4. **How much do the timing effects vary?** [Compare the two simulated evening concentration distributions](research/caffeine-pilot/output/monte_carlo.png).
-
-For the equations, the origin of each CSV and the limits of the evidence, see the [research design](research/caffeine-pilot/Research%20Design.md).
 
 ## Reproduce all four report figures
 
@@ -23,6 +14,17 @@ run_caffeine_pilot(true)
 Tested with base MATLAB R2025b. The simulation reads the included CSVs and runs offline without extra toolboxes. This command regenerates four report figures and three CSV tables in `output/`, plus the diagnostics below. It calls `plot_half_life.m` automatically with the same half-lives used for the paired comparison (seed 212).
 
 For a shorter run, use `run_caffeine_pilot` without arguments. It skips the half-life plot and detailed diagnostics. Any previous copies of those files remain unchanged.
+
+## Report figures
+
+1. **How well does the model describe one serving?** The study measured plasma concentration after a single 96.34 mg dose. We fit the models to six group-average observations and check their predictions at four other times on the same curve. [Observed and fitted concentrations](research/caffeine-pilot/output/model_fit.png)
+2. **What happens if we move half the caffeine to the afternoon?** Using the fitted parameters, we simulate 200 mg at breakfast and compare it with 100 mg at breakfast plus 100 mg at 14:00. Compare the heights of the peaks, then read both curves at 22:00. These curves are predictions for schedules we chose. [Simulated drinking schedules](research/caffeine-pilot/output/schedule_comparison.png)
+3. **How is individual variation modelled?** [The half-life histogram](research/caffeine-pilot/output/lognormal_half_life.png) compares the 5,000 simulated draws with the assumed lognormal density (mean 4.87 h, SD 1.39 h).
+4. **How much do the timing effects vary?** [Compare the two simulated evening concentration distributions](research/caffeine-pilot/output/monte_carlo.png).
+
+For the equations, the origin of each CSV and the limits of the evidence, see the [research design](research/caffeine-pilot/Research%20Design.md).
+
+## Data and sources
 
 Inputs:
 
@@ -118,3 +120,7 @@ python3 digitize_curve.py --figure /path/to/ISRN.PHARMACOLOGY2013-147238.002.jpg
 `digitize_curve.py` reconstructs the CSV from the recorded manual marker readings;
 it does not automatically extract points from an arbitrary image. Use the original
 image and independently check those readings before final analysis.
+
+## Archived work
+
+The [archive](archive/) contains the earlier smoking and tea studies and the presentation notes. The final report uses only the [caffeine timing model](research/caffeine-pilot/run_caffeine_pilot.m).
