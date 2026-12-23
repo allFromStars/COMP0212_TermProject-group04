@@ -1,6 +1,6 @@
 function run_caffeine_pilot(saveDiagnostics)
 % Default: three figures and three tables in output/.
-% Use run_caffeine_pilot(true) for additional diagnostics and sensitivity runs.
+% Use run_caffeine_pilot(true) for all four report figures, diagnostics and sensitivity runs.
 % Model: G'=-ka*G, B'=ka*G-ke*B, C=B/V. V is apparent volume V/F.
 % Units: h, mg oral-dose equivalents, 1/h, L and mg/L.
 if nargin < 1, saveDiagnostics = false; end
@@ -72,6 +72,7 @@ if saveDiagnostics
     writetable(summaryParameters,fullfile(diag,'summary_parameters.csv'));
     writetable(summaryChecks,fullfile(diag,'summary_checks.csv'));
     f = figure('Visible','off','Position',[100,100,1100,450]);
+    if isprop(f,'Theme'), theme(f,'light'); end
     subplot(1,2,1);
     plot(t,C0,'--',t,C,'-','LineWidth',1.6); hold on;
     plot(tp,getMean("cmax"),'ko','MarkerFaceColor','k');
@@ -132,6 +133,7 @@ writetable(checkSummary,fullfile(out,'checks.csv'));
 assert(all(fitValues<fitLimits),'Fitted curve numerical check failed. See output/checks.csv.');
 writetable(modelEvaluation,fullfile(out,'model_evaluation.csv'));
 f = figure('Visible','off','Color','w','Position',[100,100,1200,460]);
+if isprop(f,'Theme'), theme(f,'light'); end
 axes('Position',[0.08 0.16 0.62 0.79],'FontSize',14);
 curves = plot(tc,analytic(tc,0,D,Inf,ke0,V0),'--',tc,odeC,'-','LineWidth',2.2);
 hold on;
@@ -158,6 +160,7 @@ scheduleNames = ["200mg_08";"100mg_08_14"];
 times = {0,[0,6]}; doses = {200,[100,100]};
 ts = (0:0.01:24)';
 f = figure('Visible','off','Position',[100,100,1100,450]);
+if isprop(f,'Theme'), theme(f,'light'); end
 labels = ["200 mg at 08:00","100 mg at 08:00 and 14:00"];
 results = zeros(2,7);
 for k=1:2
@@ -200,6 +203,7 @@ scheduleMetrics.scenario_delta22_p975=pairedQuantiles(:,3);
 writetable(scheduleMetrics,fullfile(out,'schedule_metrics.csv'));
 
 f = figure('Visible','off','Color','w','Position',[100,100,1100,430]);
+if isprop(f,'Theme'), theme(f,'light'); end
 % Both schedules use identical bin edges so the counts are directly comparable.
 edges = linspace(0,ceil(max(c22(:))*2)/2,51);
 colors = [0 0.447 0.741; 0.85 0.325 0.098];
@@ -227,6 +231,7 @@ if saveDiagnostics
     writetable(table(half,c22(:,1),c22(:,2),'VariableNames', ...
         {'half_life_h','c22_all_morning','c22_split_14'}), ...
         fullfile(diag,'scenario_draws.csv'));
+    plot_half_life(half, mu, sigma, out);
     % Perturb calibration readings only; holdout readings stay fixed.
     rng(213,'twister'); perturb=zeros(100,5);
     for j=1:100

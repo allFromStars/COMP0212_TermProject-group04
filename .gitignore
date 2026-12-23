@@ -7,7 +7,7 @@ __pycache__/
 /research/caffeine-pilot/sources/*
 !/research/caffeine-pilot/sources/retrieval_manifest.json
 
-# Keep six main results; detailed diagnostics and legacy results stay local.
+# Keep four report figures and three tables; detailed diagnostics and legacy results stay local.
 /research/caffeine-pilot/output/*
 !/research/caffeine-pilot/output/model_fit.png
 !/research/caffeine-pilot/output/schedule_comparison.png
@@ -15,3 +15,4 @@ __pycache__/
 !/research/caffeine-pilot/output/schedule_metrics.csv
 !/research/caffeine-pilot/output/checks.csv
 !/research/caffeine-pilot/output/monte_carlo.png
+!/research/caffeine-pilot/output/lognormal_half_life.png

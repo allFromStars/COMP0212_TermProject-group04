@@ -2,24 +2,27 @@
 
 We use a published single-dose caffeine experiment to estimate how quickly plasma concentration rises and falls. We then use the fitted model to predict what happens when the same daily intake is taken at breakfast or split between breakfast and the afternoon.
 
-## Start with the three figures
+## Report figures
 
 1. **How well does the model describe one serving?** The study measured plasma concentration after a single 96.34 mg dose. We fit the models to six group-average observations and check their predictions at four other times on the same curve. [Observed and fitted concentrations](research/caffeine-pilot/output/model_fit.png)
 2. **What happens if we move half the caffeine to the afternoon?** Using the fitted parameters, we simulate 200 mg at breakfast and compare it with 100 mg at breakfast plus 100 mg at 14:00. Compare the heights of the peaks, then read both curves at 22:00. These curves are predictions for schedules we chose. [Simulated drinking schedules](research/caffeine-pilot/output/schedule_comparison.png)
-3. **How much do the timing effects vary?** [Compare the two simulated evening concentration distributions](research/caffeine-pilot/output/monte_carlo.png).
+3. **How is individual variation modelled?** [The half-life histogram](research/caffeine-pilot/output/lognormal_half_life.png) compares the 5,000 simulated draws with the assumed lognormal density (mean 4.87 h, SD 1.39 h).
+4. **How much do the timing effects vary?** [Compare the two simulated evening concentration distributions](research/caffeine-pilot/output/monte_carlo.png).
 
 For the equations, the origin of each CSV and the limits of the evidence, see the [research design](research/caffeine-pilot/Research%20Design.md).
 
-## Run the pilot
+## Reproduce all four report figures
 
 With the repository root as the MATLAB Current Folder, run the following commands. All data, source and output paths below are relative to the pilot folder.
 
 ```matlab
 cd research/caffeine-pilot
-run_caffeine_pilot
+run_caffeine_pilot(true)
 ```
 
-The entry point requires base MATLAB only. It reads the included CSV files and writes six main results to `output/`. It does not download data or require a toolbox. The original pilot was executed with MATLAB R2025b on 19 November 2026.
+Tested with base MATLAB R2025b. The simulation reads the included CSVs and runs offline without extra toolboxes. This command regenerates four report figures and three CSV tables in `output/`, plus the diagnostics below. It calls `plot_half_life.m` automatically with the same half-lives used for the paired comparison (seed 212).
+
+For a shorter run, use `run_caffeine_pilot` without arguments. It skips the half-life plot and detailed diagnostics. Any previous copies of those files remain unchanged.
 
 Inputs:
 
@@ -39,10 +42,11 @@ Provenance:
 
 ## Outputs
 
-Normal execution produces three figures and three tables:
+The full run produces these seven files in `output/`.
 
 | File | Purpose |
 |---|---|
+| `lognormal_half_life.png` | Sampled half-lives and the theoretical lognormal density (full run only). |
 | `model_fit.png` | Fitted curves, calibration/withheld means, and RMSE comparison. |
 | `model_evaluation.csv` | Both models' fitted parameters, half-lives, and calibration/holdout RMSE. `ka=Inf` denotes the instantaneous-absorption baseline. |
 | `schedule_comparison.png` | One morning dose versus two split doses. |
@@ -67,13 +71,9 @@ value for empirical rows. Numerical statuses are `pass` or `fail`. AUC rows are
 labelled `diagnostic`, and external comparisons remain `review_required`.
 Numerical success does not mean the external model validation passed.
 
-### Optional diagnostics
+### Full-run diagnostics
 
-```matlab
-run_caffeine_pilot(true)
-```
-
-This additionally writes to `output/diagnostics/`:
+`run_caffeine_pilot(true)` also writes the following files to `output/diagnostics/`.
 
 - `summary_parameters.csv`, `summary_checks.csv`, `summary_anchor_check.png`:
   the separate summary-matching exercise, not the parameters used for schedules.
@@ -82,19 +82,7 @@ This additionally writes to `output/diagnostics/`:
 - `extraction_sensitivity.csv`: 100 bounded perturbation/refit runs.
 - `sensitivity.csv`: six one-at-a-time sensitivity scenarios.
 
-Extraction refits, the sensitivity grid, and the summary figure are computed
-only in diagnostic mode. Normal execution still runs model fitting, numerical
-verification, external checks, and paired random-clearance comparisons.
-
-The pilot writes output relative to run_caffeine_pilot.m. Same-name results are
-overwritten without timestamps. Diagnostics from an earlier diagnostic run are
-left in place during a normal run. If execution fails, some files may still be
-from an earlier run; confirm the completion message before using the results.
-
-Only the six main files are selected for Git tracking. Detailed diagnostics
-are ignored. During the layout migration, old output files were preserved in
-`output/diagnostics/legacy/`; they are historical references and are not used or
-regenerated by the current entry point.
+Git tracks the four report figures and three CSV tables. Detailed diagnostics stay local. Each run overwrites the outputs it generates. Check for the completion message before using them, as an interrupted run may leave older files in place.
 
 No sleep, alertness, efficacy, toxicity, or personalized consumption recommendation is estimated.
 
